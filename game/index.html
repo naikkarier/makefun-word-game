@@ -4,31 +4,176 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heavy Words: The Seesaw Duel</title>
-<style>
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: #2b1a0c;
-    height: 100%;
-  }
-  body {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-  }
-  canvas {
-    display: block;
-    max-width: 100vw;
-    max-height: 100vh;
-    width: auto;
-    height: auto;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
-  }
-</style>
+<link rel="stylesheet" href="src/style.css">
 </head>
 <body>
-<canvas id="game" width="1280" height="720"></canvas>
+<div id="stage">
+  <div id="sky">
+    <div id="sun"></div>
+    <div class="cloud" style="left:90px;top:96px;width:190px"></div>
+    <div class="cloud" style="left:980px;top:70px;width:150px"></div>
+    <div class="cloud" style="left:560px;top:44px;width:120px"></div>
+    <div id="hill-back"></div>
+    <div id="hill-front"></div>
+    <div id="ground"></div>
+  </div>
+
+  <header id="hud">
+    <div id="hud-title">HEAVY WORDS</div>
+    <div id="hud-round">ROUND 1 OF 8</div>
+    <div id="hud-score">YOU 0 &mdash; 0 PROF</div>
+    <div id="hud-streak" class="hidden">STREAK &times;2</div>
+  </header>
+
+  <section id="meter">
+    <div id="meter-top">
+      <span id="meter-label">RISK METER &mdash; YOUR WORD</span>
+      <span id="meter-readout">0 / 30</span>
+      <span id="meter-verdict">BUILD A WORD</span>
+    </div>
+    <div id="meter-track">
+      <div id="meter-fill"></div>
+      <div id="meter-snapline"><span>SNAP 30</span></div>
+      <div id="meter-target"><span id="meter-target-label">PROF TARGET 15</span></div>
+    </div>
+    <div id="meter-scale">
+      <span style="left:0">0</span>
+      <span style="left:60%">24 SAFE</span>
+      <span style="left:75%">30</span>
+      <span style="right:0">40</span>
+    </div>
+  </section>
+
+  <section id="scene">
+    <div id="fulcrum"></div>
+    <div id="plank"></div>
+    <div id="plank-left" class="plank-half hidden"></div>
+    <div id="plank-right" class="plank-half hidden"></div>
+    <div id="crack" class="hidden"></div>
+    <div id="dust-left" class="dust hidden"></div>
+    <div id="dust-right" class="dust hidden"></div>
+
+    <div id="pan-player" class="pan">
+      <div class="pan-word" id="pan-player-word"></div>
+      <div class="pan-board"></div>
+      <div class="pan-label">YOU</div>
+      <div class="pan-weight" id="pan-player-weight"></div>
+    </div>
+    <div id="pan-prof" class="pan">
+      <div class="pan-word" id="pan-prof-word"></div>
+      <div class="pan-board"></div>
+      <div class="pan-label">PROFESSOR PLANK</div>
+      <div class="pan-weight" id="pan-prof-weight"></div>
+    </div>
+
+    <div id="player-avatar" title="You">
+      <svg viewBox="0 0 120 150" width="104" height="130" aria-label="You, the challenger">
+        <ellipse cx="60" cy="142" rx="38" ry="7" fill="rgba(0,0,0,.25)"/>
+        <path d="M28 140 L38 92 L82 92 L92 140 Z" fill="#2e6f4e"/>
+        <path d="M38 92 L82 92 L78 76 L42 76 Z" fill="#3c8a63"/>
+        <circle cx="60" cy="52" r="26" fill="#f2c79b"/>
+        <path d="M32 46 Q60 18 88 46 L88 40 Q60 14 32 40 Z" fill="#c93b2e"/>
+        <rect x="78" y="40" width="30" height="8" rx="4" fill="#c93b2e"/>
+        <circle cx="51" cy="52" r="3.4" fill="#2b1a0c"/>
+        <circle cx="69" cy="52" r="3.4" fill="#2b1a0c"/>
+        <path d="M50 66 Q60 72 70 66" stroke="#2b1a0c" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="avatar-name">YOU</div>
+    </div>
+
+    <div id="prof-avatar" title="Professor Plank">
+      <div id="prof-bubble">Beat my target, if you dare!</div>
+      <svg viewBox="0 0 140 170" width="132" height="160" aria-label="Professor Plank">
+        <ellipse cx="70" cy="162" rx="44" ry="8" fill="rgba(0,0,0,.28)"/>
+        <path d="M34 158 L44 98 L96 98 L106 158 Z" fill="#26324e"/>
+        <path d="M56 98 L70 122 L84 98 L78 92 L62 92 Z" fill="#f4ead2"/>
+        <path d="M60 100 L70 108 L60 116 Z M80 100 L70 108 L80 116 Z" fill="#c93b2e"/>
+        <circle cx="70" cy="108" r="4" fill="#8f241a"/>
+        <circle cx="70" cy="62" r="28" fill="#f2c79b"/>
+        <rect x="42" y="8" width="56" height="34" rx="5" fill="#1d2436"/>
+        <rect x="42" y="34" width="56" height="8" fill="#c99612"/>
+        <rect x="28" y="40" width="84" height="9" rx="4" fill="#1d2436"/>
+        <circle cx="82" cy="60" r="11" fill="none" stroke="#c99612" stroke-width="3"/>
+        <line x1="90" y1="68" x2="98" y2="88" stroke="#c99612" stroke-width="2.5"/>
+        <circle cx="59" cy="60" r="3.4" fill="#2b1a0c"/>
+        <circle cx="82" cy="60" r="3.4" fill="#2b1a0c"/>
+        <path d="M48 78 Q59 70 70 78 Q81 70 92 78 Q81 88 70 82 Q59 88 48 78 Z" fill="#e8e2d4"/>
+        <path d="M40 52 Q48 46 56 50 M84 50 Q92 46 100 52" stroke="#e8e2d4" stroke-width="4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <div class="avatar-name">PROFESSOR PLANK</div>
+    </div>
+
+    <div id="banner" class="hidden">
+      <div id="banner-text"></div>
+      <div id="banner-badges"></div>
+    </div>
+  </section>
+
+  <section id="builder">
+    <div id="builder-label">YOUR WORD:</div>
+    <div id="builder-tiles"></div>
+    <div id="builder-weight"></div>
+    <button id="btn-play" type="button">PLAY WORD</button>
+    <button id="btn-clear" type="button">CLEAR</button>
+    <button id="btn-next" type="button" class="hidden">NEXT ROUND</button>
+  </section>
+
+  <div id="message">Build a word from your rack. Heavier wins, over 30 snaps.</div>
+
+  <section id="rack-row">
+    <div id="rack-label">YOUR RACK<span>GOLD = HEAVY LETTER</span></div>
+    <div id="rack"></div>
+    <button id="btn-restart" type="button">RESTART</button>
+    <button id="btn-sound" type="button">SOUND ON (M)</button>
+  </section>
+
+  <footer id="rule-strip">Build the heaviest word you can. Over 30 snaps the plank. Heavier wins the round.</footer>
+
+  <section id="howto" class="overlay hidden">
+    <div class="panel">
+      <h1>HEAVY WORDS</h1>
+      <div class="subtitle">The Seesaw Duel</div>
+      <div class="twist-line">Heavier wins. Over 30 snaps the plank.</div>
+      <div class="howto-cols">
+        <div>
+          <h2>HOW TO PLAY</h2>
+          <p>Each round you get <b>9 letter tiles</b>. Every letter has a <b>weight</b> (the small number). Build a word of <b>3+ letters</b>: it lands on your pan, Professor Plank answers on his.</p>
+          <p>The <b>heavier word tips the seesaw</b> and wins the round. But a word <b>over 30 snaps the plank</b> and loses at once. The skill is landing heavy, not too heavy.</p>
+          <p><b>Gold tiles</b> (Q, Z, J, X) are heavy letters worth 8&ndash;10: power and risk in one tile.</p>
+        </div>
+        <div>
+          <h2>SCORING &amp; TWISTS</h2>
+          <p>Winner scores the <b>weight margin</b>. Words of 6+ letters earn <b>+5</b>.</p>
+          <p><b>Perfect Balance +8</b>: win by 2 or less, or land exactly on 30.</p>
+          <p><b>Win streaks multiply</b> your points: 2 wins in a row = &times;2, 4 in a row = &times;3.</p>
+          <p>The Professor&rsquo;s <b>target weight rises every round</b> (15 up to 28). A snap gifts the other player <b>10 points</b>. Best score after <b>8 rounds</b> wins the duel.</p>
+        </div>
+      </div>
+      <div class="examples">
+        <div class="example"><span class="ex-tiles" data-word="QUIZ"></span><span class="ex-text">= 22, heavy but safe</span></div>
+        <div class="example"><span class="ex-tiles" data-word="JAZZ"></span><span class="ex-text">= 29, danger zone!</span></div>
+        <div class="example"><span class="ex-tiles" data-word="JAZZY"></span><span class="ex-text">= 33, plank snaps!</span></div>
+      </div>
+      <div class="controls-line"><b>CONTROLS:</b> type letters or click tiles &mdash; BACKSPACE removes &mdash; ENTER plays &mdash; R restarts &mdash; M mutes</div>
+      <button id="btn-start" type="button">START MATCH</button>
+      <div class="press-enter">or press ENTER</div>
+    </div>
+  </section>
+
+  <section id="final" class="overlay hidden">
+    <div class="panel">
+      <h1 id="final-title">YOU WIN THE DUEL</h1>
+      <div id="final-grade">GRAND BALANCER &mdash; GRADE S</div>
+      <div id="final-score">Final score: YOU 0 &mdash; 0 PROFESSOR PLANK</div>
+      <div id="final-stats"></div>
+      <table id="final-table"></table>
+      <button id="btn-again" type="button">PLAY AGAIN</button>
+      <div class="press-enter">Press R or ENTER to play again</div>
+    </div>
+  </section>
+
+  <div id="caption" class="hidden"></div>
+</div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
